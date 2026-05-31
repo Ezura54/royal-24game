@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>✦ 皇家24点对决俱乐部 ✦</title>
+<!-- 引入高级感 Google 字体 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 全局复位与奢华渐变背景 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+:root {
+    --gold-primary: #d4af37;
+    --gold-light: #f3e5ab;
+    --gold-glow: rgba(212, 175, 55, 0.35);
+    --gold-glow-strong: rgba(212, 175, 55, 0.6);
+    --bg-dark: #050906;
+    --card-red: #e74c3c;
+    --card-black: #2c3e50;
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.07);
+    --glass-border-hover: rgba(255, 255, 255, 0.15);
+    --transition-smooth: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --transition-elastic: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --hp-green: #2ecc71;
+    --boss-red: #e74c3c;
+    --shield-blue: #3498db;
+}
+body {
+    font-family: 'Outfit', "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 30%, #0e2718 0%, #050906 100%), var(--bg-dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5f5f7;
+    user-select: none;
+    overflow-x: hidden;
+    position: relative;
+}
+/* 扑克毛呢桌背景纹理效果 */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 0),
+                      radial-gradient(rgba(255, 255, 255, 0.008) 2px, transparent 0);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 物理彩带 & 魔法飞弹 & 声波涟漪 Canvas 容器 */
+#canvas-confetti {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* 红色受伤全屏闪烁覆盖层 */
+#hurt-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(231, 76, 60, 0.35);
+    box-shadow: inset 0 0 100px rgba(231, 76, 60, 0.85);
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+}
+
+/* 主容器 */
+.app-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 480px;
+    padding: 12px 16px;
+    text-align: center;
+}
+
+/* 顶部流光 Title */
+header {
+    margin-bottom: 8px;
+}
+.title-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--gold-glow);
+    border-radius: 20px;
+    font-size: 0.7em;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    margin-bottom: 4px;
+}
+h1 {
+    font-size: 2em;
+    font-weight: 800;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #ffffff 30%, #e3c46e 70%, #d4af37 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+    margin-bottom: 2px;
+}
+.subtitle {
+    font-size: 0.8em;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.5px;
+}
+
+/* 磨砂玻璃选项卡 */
+.tabs-container {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 3px;
+    border-radius: 14px;
+    display: flex;
+    margin-bottom: 12px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+.tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    font-family: inherit;
+    font-size: 0.75em;
+    font-weight: 600;
+    padding: 8px 2px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+.tab-btn:hover {
+    color: rgba(255, 255, 255, 0.85);
+}
+.tab-btn.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05));
+    border: 1px solid var(--gold-glow);
+    color: var(--gold-light);
+    text-shadow: 0 0 6px var(--gold-glow);
+}
+
+/* 仪表盘数据板 */
+.dashboard {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.dash-card {
+    flex: 1;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 8px 6px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    transition: var(--transition-smooth);
+}
+.dash-card:hover {
+    border-color: var(--glass-border-hover);
+    transform: translateY(-2px);
+}
+.dash-card .val {
+    font-size: 1.25em;
+    font-weight: 800;
+    color: var(--gold-primary);
+    line-height: 1.2;
+    text-shadow: 0 2px 10px rgba(212, 175, 55, 0.2);
+}
+.dash-card .lbl {
+    font-size: 0.62em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* ⚔️ 皇家决斗场领主面板 (RPG Clash UI) */
+.arena-panel {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(212, 175, 55, 0.01) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 12px rgba(212, 175, 55, 0.06);
+    display: none;
+    position: relative;
+    overflow: hidden;
+}
+.arena-panel.show {
+    display: block;
+    animation: slideDown 0.45s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+.boss-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 8px;
+}
+.boss-avatar-frame {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-primary);
+    background: rgba(0, 0, 0, 0.65);
+    box-shadow: 0 0 12px var(--gold-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6em;
+}
+.boss-name-bar {
+    flex: 1;
+}
+.boss-name-bar h3 {
+    font-size: 1em;
+    color: #ffffff;
+    font-weight: 700;
+}
+.boss-name-bar .boss-desc {
+    font-size: 0.65em;
+    color: var(--boss-red);
+    font-weight: 600;
+}
+.status-bar-container {
+    margin-top: 4px;
+}
+.bar-wrapper {
+    height: 12px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 4px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+}
+.bar-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.35s ease-out;
+}
+.bar-fill.hp {
+    background: linear-gradient(90deg, #c0392b, #e74c3c);
+    box-shadow: 0 0 8px rgba(231, 76, 60, 0.6);
+}
+.bar-fill.player-hp {
+    background: linear-gradient(90deg, #27ae60, #2ecc71);
+    box-shadow: 0 0 8px rgba(46, 204, 113, 0.6);
+}
+.bar-fill.shield {
+    background: linear-gradient(90deg, #2980b9, #3498db);
+    box-shadow: 0 0 8px rgba(52, 152, 219, 0.6);
+}
+.bar-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.62em;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+}
+.cast-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+.cast-lbl {
+    font-size: 0.65em;
+    font-weight: 800;
+    color: var(--boss-red);
+    min-width: 60px;
+    text-align: left;
+}
+.cast-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.cast-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f39c12, #f1c40f);
+    box-shadow: 0 0 8px rgba(241, 196, 15, 0.6);
+}
+
+/* 战局魔法道具卡 */
+.magic-store {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.magic-card {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 6px 4px;
+    cursor: pointer;
+    transition: var(--transition-elastic);
+    text-align: center;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+}
+.magic-card:hover:not(.disabled) {
+    border-color: var(--gold-primary);
+    background: rgba(212, 175, 55, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--gold-glow);
+}
+.magic-card:active:not(.disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 transparent;
+}
+.magic-card.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+.magic-card .magic-icon { font-size: 1.25em; margin-bottom: 2px; }
+.magic-card .magic-name { font-size: 0.7em; font-weight: 800; color: #ffffff; }
+.magic-card .magic-cost {
+    font-size: 0.6em;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--gold-light);
+    font-weight: 700;
+    background: rgba(212, 175, 55, 0.12);
+    border-radius: 4px;
+    display: inline-block;
+    padding: 1px 4px;
+}
+
+/* 卡牌工作区 */
+.cards-deck {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    min-height: 122px;
+    align-items: center;
+    perspective: 1000px;
+}
+.card-wrapper {
+    perspective: 800px;
+    cursor: pointer;
+    /* 极致丝滑的增量呼吸 Transition 特效 */
+    transition: opacity 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+                transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.2),
+                filter 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+                box-shadow 0.3s;
+}
+.card {
+    width: 80px;
+    height: 114px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ffffff 0%, #f4f5f7 100%);
+    color: #1c2833;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    user-select: none;
+}
+.card-wrapper:hover:not(.used) {
+    transform: translateY(-8px) scale(1.04);
+}
+.card-wrapper:hover:not(.used) .card {
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.5), 0 0 15px var(--gold-glow);
+}
+
+/* 牌被使用后的水墨置灰与呼吸沉降过渡 */
+.card-wrapper.used {
+    opacity: 0.2;
+    pointer-events: none;
+    transform: scale(0.86) translateY(12px) rotate(-3deg) !important;
+    filter: grayscale(100%) blur(0.3px);
+}
+.card-wrapper.key-pressed {
+    transform: scale(0.9) translateY(8px);
+}
+
+.card.red { color: var(--card-red); }
+.card.black { color: var(--card-black); }
+.card-corner {
+    position: absolute;
+    font-size: 0.8em;
+    font-weight: 800;
+    line-height: 1.1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.card-corner.top-left { top: 6px; left: 8px; }
+.card-corner.bottom-right { bottom: 6px; right: 8px; transform: rotate(180deg); }
+.card-center {
+    font-size: 2.2em;
+    font-weight: 800;
+    line-height: 1;
+    margin-top: 18px;
+    text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.8);
+}
+.card-suit-bg {
+    font-size: 1.1em;
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+@keyframes dealIn {
+    0% { opacity: 0; transform: translateY(120px) rotate(-25deg) scale(0.5); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+.deal-anim {
+    animation: dealIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards;
+}
+
+#timer-container {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+}
+#timer-container.warning {
+    color: var(--card-red);
+    animation: pulse 1s infinite alternate;
+}
+
+/* 磨砂玻璃公式编辑区 */
+.expression-bar {
+    background: rgba(0, 0, 0, 0.25);
+    border: 2px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 14px 18px;
+    min-height: 60px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 4px 15px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-family: 'JetBrains Mono', 'Outfit', monospace;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 2px;
+    word-break: break-all;
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition-smooth);
+}
+.expression-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+    transition: 0.5s;
+}
+.expression-bar.active {
+    border-color: var(--gold-primary);
+    box-shadow: inset 0 4px 15px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.15);
+}
+.expression-bar.active::before {
+    left: 150%;
+    transition: 0.8s ease-in-out;
+}
+.expression-bar .placeholder {
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 0.7em;
+    font-weight: 400;
+    letter-spacing: 1px;
+    width: 100%;
+    text-align: center;
+}
+.expression-bar span.expr-token {
+    display: inline-block;
+    padding: 0 2px;
+    transition: var(--transition-elastic);
+}
+.expression-bar span.expr-num {
+    color: var(--gold-light);
+    text-shadow: 0 0 8px var(--gold-glow);
+    cursor: pointer;
+}
+.expression-bar span.expr-num:hover {
+    color: #ffffff;
+    text-decoration: line-through;
+}
+.expression-bar span.expr-op {
+    color: #64b5f6;
+    margin: 0 4px;
+}
+
+/* 按钮网格布局 */
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.grid-btn {
+    border: 1.5px solid var(--glass-border);
+    border-radius: 15px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transform: translateY(0);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 6px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.15),
+                box-shadow 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+}
+.grid-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--glass-border-hover);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 10px 18px rgba(0, 0, 0, 0.55);
+}
+.grid-btn:active, .grid-btn.key-pressed {
+    transform: translateY(4px) !important;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6) !important;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-op {
+    background: rgba(100, 181, 246, 0.07);
+    color: #64b5f6;
+    font-size: 1.4em;
+    min-height: 52px;
+}
+.btn-op:hover {
+    background: rgba(100, 181, 246, 0.16);
+    color: #90caf9;
+    box-shadow: 0 6px 0 rgba(100, 181, 246, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 10px 18px rgba(100, 181, 246, 0.3);
+}
+
+.btn-fn {
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1.1em;
+    min-height: 48px;
+}
+.btn-fn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+.btn-clear {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.2) 0%, rgba(211, 47, 47, 0.1) 100%) !important;
+    border-color: rgba(231, 76, 60, 0.3) !important;
+}
+.btn-clear:hover {
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.35) 0%, rgba(211, 47, 47, 0.25) 100%) !important;
+    box-shadow: 0 6px 0 rgba(231, 76, 60, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 10px 18px rgba(231, 76, 60, 0.35) !important;
+    border-color: rgba(231, 76, 60, 0.6) !important;
+}
+
+.btn-submit {
+    grid-column: span 4;
+    background: linear-gradient(135deg, #f5e2a3 0%, var(--gold-primary) 50%, #b38d20 100%);
+    border: 1.5px solid rgba(212, 175, 55, 0.4);
+    color: #050a06;
+    font-size: 1.25em;
+    font-weight: 800;
+    letter-spacing: 3px;
+    min-height: 54px;
+    box-shadow: 0 4px 0 #856510,
+                inset 0 1px 0 rgba(255, 255, 255, 0.45),
+                0 6px 14px rgba(212, 175, 55, 0.25);
+    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+.btn-submit:hover {
+    box-shadow: 0 6px 0 #856510,
+                inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                0 12px 22px rgba(212, 175, 55, 0.4),
+                0 0 12px var(--gold-glow-strong);
+    border-color: rgba(212, 175, 55, 0.8);
+}
+.btn-submit:active, .btn-submit.key-pressed {
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7) !important;
+}
+
+.feedback-box {
+    margin: 8px 0;
+    min-height: 28px;
+    font-size: 0.95em;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: var(--transition-smooth);
+}
+.feedback-box.ok { color: #2ecc71; animation: successPulse 0.4s ease-out; }
+.feedback-box.er { color: #e74c3c; animation: shake 0.35s ease-in-out; }
+.feedback-box.info { color: var(--gold-light); }
+
+.bottom-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+.action-btn {
+    flex: 1;
+    border: 1.5px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.8);
+    font-family: inherit;
+    font-weight: 700;
+    padding: 12px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.9em;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transform: translateY(0);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+    transition: var(--transition-elastic);
+}
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--glass-border-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+}
+.action-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 transparent;
+}
+.action-btn.btn-deal {
+    background: rgba(46, 204, 113, 0.08);
+    color: #2ecc71;
+    border-color: rgba(46, 204, 113, 0.15);
+    box-shadow: 0 3px 0 rgba(46, 204, 113, 0.15);
+}
+.action-btn.btn-deal:hover {
+    background: rgba(46, 204, 113, 0.15);
+    border-color: rgba(46, 204, 113, 0.3);
+    box-shadow: 0 5px 0 rgba(46, 204, 113, 0.25);
+}
+.action-btn.btn-deal:active {
+    box-shadow: 0 1px 0 transparent;
+}
+
+.hint-panel {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 14px;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    display: none;
+    text-align: left;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+.hint-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 3px; height: 100%;
+    background: var(--gold-primary);
+}
+.hint-panel.show {
+    display: block;
+    animation: slideDown 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+.hint-panel h3 {
+    color: var(--gold-light);
+    font-size: 0.95em;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.hint-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.hint-step {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.85em;
+    color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: var(--transition-smooth);
+}
+.hint-step.locked {
+    opacity: 0.5;
+}
+.hint-step.locked .hint-content {
+    filter: blur(4px);
+    user-select: none;
+    pointer-events: none;
+}
+.btn-unlock-hint {
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid var(--gold-glow);
+    color: var(--gold-light);
+    font-family: inherit;
+    font-size: 0.75em;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+.btn-unlock-hint:hover {
+    background: rgba(212, 175, 55, 0.25);
+}
+.hint-sol-list {
+    margin-top: 6px;
+    max-height: 90px;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-right: 4px;
+}
+.hint-sol-list::-webkit-scrollbar { width: 4px; }
+.hint-sol-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+.sol-tag {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    color: var(--gold-light);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.8em;
+}
+
+/* 关关卡选择覆盖层 */
+.level-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--transition-smooth);
+}
+.level-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+.level-selector-box {
+    background: radial-gradient(circle at 50% 10%, #15271b 0%, #050906 100%);
+    border: 1px solid var(--gold-glow);
+    border-radius: 24px;
+    width: 90%;
+    max-width: 400px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    transform: scale(0.9);
+    transition: var(--transition-elastic);
+}
+.level-overlay.show .level-selector-box {
+    transform: scale(1);
+}
+.level-selector-box h2 {
+    font-size: 1.45em;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+}
+.level-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 6px;
+}
+.level-grid::-webkit-scrollbar { width: 4px; }
+.level-grid::-webkit-scrollbar-thumb {
+    background: var(--gold-glow);
+    border-radius: 2px;
+}
+.level-btn {
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 12px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1.1em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition-elastic);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+}
+.level-btn:hover:not(:disabled) {
+    border-color: var(--gold-primary);
+    transform: scale(1.05);
+}
+.level-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 transparent;
+}
+.level-btn.locked {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.level-btn.locked::after {
+    content: '🔒';
+    position: absolute;
+    font-size: 0.65em;
+    bottom: 4px;
+    right: 4px;
+}
+.level-btn.passed {
+    border-color: #2ecc71;
+    background: rgba(46, 204, 113, 0.06);
+}
+.level-btn.passed::after {
+    content: '✦';
+    position: absolute;
+    color: var(--gold-primary);
+    font-size: 0.7em;
+    top: 4px;
+    right: 4px;
+}
+.level-close-btn {
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.05);
+    color: #ffffff;
+    font-family: inherit;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+    transition: var(--transition-smooth);
+}
+.level-close-btn:hover { background: rgba(255,255,255,0.1); }
+
+@keyframes successPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+@keyframes slideDown {
+    0% { opacity: 0; transform: translateY(-15px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@media(min-width: 440px) {
+    .app-container { padding: 18px 22px; }
+    .card { width: 88px; height: 125px; padding: 10px 8px; }
+    .cards-deck { gap: 14px; min-height: 132px; }
+    .card-center { font-size: 2.5em; }
+    .card-corner { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+
+<!-- 红色受伤全屏闪烁 -->
+<div id="hurt-overlay"></div>
+
+<!-- 高性能 Canvas 物理粒子 & 键盘点击声波涟漪画布 -->
+<canvas id="canvas-confetti"></canvas>
+
+<div class="app-container" onclick="handleFirstClickInitAudio()">
+    <header>
+        <div class="title-badge">✦ Royal Duel Club ✦</div>
+        <h1>皇家24点俱乐部</h1>
+        <p class="subtitle">用四张牌面值与 + - × ÷ 组合出 24</p>
+    </header>
+
+    <!-- 游戏模式切换滑块 -->
+    <div class="tabs-container">
+        <button class="tab-btn active" id="tab-classic" onclick="switchMode('classic')">经典挑战</button>
+        <button class="tab-btn" id="tab-zen" onclick="switchMode('zen')">禅意无尽</button>
+        <button class="tab-btn" id="tab-legend" onclick="switchMode('legend')">传奇高难</button>
+        <button class="tab-btn" id="tab-clash" onclick="switchMode('clash')" style="color:var(--gold-light); font-weight:800;">⚔️ 皇家领主战</button>
+    </div>
+
+    <!-- ⚔️ 皇家决斗场领主面板 -->
+    <div class="arena-panel" id="arena-panel">
+        <div class="boss-header">
+            <div class="boss-avatar-frame" id="boss-avatar">👑</div>
+            <div class="boss-name-bar">
+                <h3 id="boss-name">红桃女皇</h3>
+                <div class="boss-desc" id="boss-desc">第一幕：爱心与荆棘的领主</div>
+            </div>
+            <div class="player-stat-item" style="font-size: 0.85em;">
+                🪙 <span class="gold-val" id="stat-clash-gold">0</span> 金币
+            </div>
+        </div>
+        
+        <!-- 首领血条和蓄力 -->
+        <div class="status-bar-container">
+            <div class="bar-wrapper">
+                <div class="bar-fill hp" id="boss-hp-bar" style="width: 100%;"></div>
+                <div class="bar-text" id="boss-hp-text">HP: 100 / 100</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar-fill player-hp" id="player-hp-bar" style="width: 100%;"></div>
+                <div class="bar-text" id="player-hp-text">PLAYER HP: 100 / 100</div>
+            </div>
+            <div class="bar-wrapper" style="margin-bottom: 2px;">
+                <div class="bar-fill shield" id="player-shield-bar" style="width: 0%;"></div>
+                <div class="bar-text" id="player-shield-text">SHIELD: 0 / 50</div>
+            </div>
+        </div>
+
+        <div class="cast-bar-container">
+            <div class="cast-lbl" id="boss-cast-label">🌹 玫瑰火球</div>
+            <div class="cast-bar">
+                <div class="cast-fill" id="boss-cast-bar" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- 战局内辅助魔法卡 -->
+        <div class="magic-store" style="margin-top: 10px; margin-bottom: 0;">
+            <div class="magic-card" id="magic-card-time" onclick="buyMagicCard('time')">
+                <div class="magic-icon">⏳</div>
+                <div class="magic-name">时空流沙</div>
+                <div class="magic-cost">🪙 15</div>
+            </div>
+            <div class="magic-card" id="magic-card-transmute" onclick="buyMagicCard('transmute')">
+                <div class="magic-icon">🪄</div>
+                <div class="magic-name">乾坤重塑</div>
+                <div class="magic-cost">🪙 20</div>
+            </div>
+            <div class="magic-card" id="magic-card-eye" onclick="buyMagicCard('eye')">
+                <div class="magic-icon">👁️</div>
+                <div class="magic-name">天神之眼</div>
+                <div class="magic-cost">🪙 25</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶栏数据板 -->
+    <div class="dashboard" id="classic-dashboard">
+        <div class="dash-card">
+            <div class="val" id="stat-score">0</div>
+            <div class="lbl">累积得分</div>
+        </div>
+        <div class="dash-card" id="card-streak">
+            <div class="val" id="stat-streak">0</div>
+            <div class="lbl">连续胜场</div>
+        </div>
+        <div class="dash-card">
+            <div class="val" id="stat-record">0</div>
+            <div class="lbl" id="lbl-record">最高纪录</div>
+        </div>
+    </div>
+
+    <!-- 经典计时器 -->
+    <div id="timer-container">TIME REMAINING: 01:00</div>
+
+    <!-- 卡牌区域 -->
+    <div class="cards-deck" id="cards-deck">
+        <!-- 动态生成 3D 扑克 -->
+    </div>
+
+    <!-- 磨砂玻璃公式槽 -->
+    <div class="expression-bar" id="expression-bar">
+        <span class="placeholder">点击卡牌或运算符组装公式</span>
+    </div>
+
+    <!-- 核心操作网格 -->
+    <div class="control-grid">
+        <!-- 运算符 -->
+        <button class="grid-btn btn-op" id="key-op-add" onclick="addOperator('+')">+</button>
+        <button class="grid-btn btn-op" id="key-op-sub" onclick="addOperator('-')">−</button>
+        <button class="grid-btn btn-op" id="key-op-mul" onclick="addOperator('*')">×</button>
+        <button class="grid-btn btn-op" id="key-op-div" onclick="addOperator('/')">÷</button>
+
+        <!-- 括号及功能键 -->
+        <button class="grid-btn btn-fn" id="key-fn-lbr" onclick="addBracket('(')">(</button>
+        <button class="grid-btn btn-fn" id="key-fn-rbr" onclick="addBracket(')')">)</button>
+        <button class="grid-btn btn-fn" id="key-fn-back" onclick="handleBackspace()">⌫</button>
+        <button class="grid-btn btn-fn btn-clear" id="key-fn-clear" onclick="clearExpression()">C</button>
+
+        <!-- 提交算式 -->
+        <button class="grid-btn btn-submit" id="key-submit" onclick="submitSolution()">验 证 结 果</button>
+    </div>
+
+    <!-- 提示/反馈信息区 -->
+    <div class="feedback-box" id="feedback-box"></div>
+
+    <!-- 底部辅助按钮行 -->
+    <div class="bottom-actions">
+        <button class="action-btn" id="btn-hint" onclick="toggleHintPanel()">
+            💡 <span>智能启示</span>
+        </button>
+        <button class="action-btn" id="btn-no-solution" onclick="claimNoSolution()" style="display:none;">
+            🚫 <span>声称无解</span>
+        </button>
+        <button class="action-btn btn-deal" id="btn-deal" onclick="handleNewDeal()">
+            🃏 <span>重新发牌</span>
+        </button>
+    </div>
+
+    <!-- 磨砂渐进式提示控制板 -->
+    <div class="hint-panel" id="hint-panel">
+        <h3>
+            <span>💡 皇家顾问启示录</span>
+            <span style="font-size: 0.8em; color: rgba(255,255,255,0.4);" id="hint-count-text"></span>
+        </h3>
+        <div class="hint-steps">
+            <!-- 提示1: 首步线索 -->
+            <div class="hint-step" id="hint-step-1">
+                <div class="hint-desc">
+                    <strong>首步线索：</strong>
+                    <span class="hint-content" id="hint-content-1">暂无可用提示</span>
+                </div>
+                <button class="btn-unlock-hint" id="btn-unlock-1" onclick="unlockHint(1)">解读线索</button>
+            </div>
+            <!-- 提示2: 骨架公式 -->
+            <div class="hint-step locked" id="hint-step-2">
+                <div class="hint-desc">
+                    <strong>结构公式：</strong>
+                    <span class="hint-content" id="hint-content-2">🔒 已被皇家封印</span>
+                </div>
+                <button class="btn-unlock-hint" id="btn-unlock-2" onclick="unlockHint(2)" style="display:none;">深度探秘</button>
+            </div>
+            <!-- 提示3: 全解答案 -->
+            <div class="hint-step locked" id="hint-step-3">
+                <div class="hint-desc">
+                    <strong>全部解法：</strong>
+                    <div class="hint-content hint-sol-list" id="hint-content-3">🔒 已被皇家封印</div>
+                </div>
+                <button class="btn-unlock-hint" id="btn-unlock-3" onclick="unlockHint(3)" style="display:none;">揭晓圣旨</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 关卡选择覆盖层 -->
+<div class="level-overlay" id="level-overlay">
+    <div class="level-selector-box">
+        <h2>✦ 传奇高难关卡 ✦</h2>
+        <p style="color: rgba(255,255,255,0.5); font-size: 0.85em; margin-bottom: 18px; text-align: center;">
+            精选极其巧妙的 24 点死活题，极度考验分数运算与数字构思！
+        </p>
+        <div class="level-grid" id="level-grid">
+            <!-- 动态生成 -->
+        </div>
+        <button class="level-close-btn" onclick="hideLevelSelector()">返回俱乐部</button>
+    </div>
+</div>
+
+<script>
+const RoyalStorage = {
+    memoryData: {},
+    getItem(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (e) {
+            return this.memoryData[key] || null;
+        }
+    },
+    setItem(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (e) {
+            this.memoryData[key] = String(value);
+        }
+    }
+};
+
+/**
+ * -------------------------------------------------------------
+ * 皇家24点对决俱乐部 - 核心业务与控制引擎
+ * -------------------------------------------------------------
+ */
+
+// 1. 🎵 纯Web Audio API合成音效模块
+let audioCtx = null;
+
+function handleFirstClickInitAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function createGainEnvelope(ctx, startTime, attack, decay, sustain, release, maxGain) {
+    const gainNode = ctx.createGain();
+    gainNode.gain.setValueAtTime(0, startTime);
+    gainNode.gain.linearRampToValueAtTime(maxGain, startTime + attack);
+    gainNode.gain.exponentialRampToValueAtTime(maxGain * sustain, startTime + attack + decay);
+    gainNode.gain.setValueAtTime(maxGain * sustain, startTime + attack + decay + 0.05);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, startTime + attack + decay + 0.05 + release);
+    return gainNode;
+}
+
+const RoyalAudio = {
+    playClick() {
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime;
+        
+        const osc1 = audioCtx.createOscillator();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(450, t);
+        osc1.frequency.exponentialRampToValueAtTime(80, t + 0.08);
+        
+        const osc2 = audioCtx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(900, t);
+        osc2.frequency.exponentialRampToValueAtTime(300, t + 0.04);
+        
+        const gain1 = createGainEnvelope(audioCtx, t, 0.002, 0.04, 0.3, 0.04, 0.25);
+        const gain2 = createGainEnvelope(audioCtx, t, 0.001, 0.02, 0.1, 0.02, 0.15);
+        
+        osc1.connect(gain1);
+        osc2.connect(gain2);
+        
+        gain1.connect(audioCtx.destination);
+        gain2.connect(audioCtx.destination);
+        
+        osc1.start(t);
+        osc2.start(t);
+        
+        osc1.stop(t + 0.15);
+        osc2.stop(t + 0.10);
+    },
+    
+    playShuffle() {
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime;
+        
+        const bufferSize = audioCtx.sampleRate * 0.18;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, t);
+        filter.frequency.exponentialRampToValueAtTime(600, t + 0.18);
+        filter.Q.setValueAtTime(4, t);
+        
+        const gain = createGainEnvelope(audioCtx, t, 0.02, 0.08, 0.4, 0.08, 0.35);
+        
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        noise.start(t);
+        noise.stop(t + 0.18);
+    },
+    
+    playSuccess() {
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime;
+        
+        const notes = [659.25, 783.99, 987.77, 1318.51, 1567.98, 1975.53];
+        notes.forEach((freq, idx) => {
+            const delay = idx * 0.06;
+            const noteT = t + delay;
+            
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, noteT);
+            osc.frequency.exponentialRampToValueAtTime(freq - 100, noteT + 0.25);
+            
+            const gain = createGainEnvelope(audioCtx, noteT, 0.005, 0.12, 0.5, 0.18, 0.14);
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(800, noteT);
+            
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start(noteT);
+            osc.stop(noteT + 0.4);
+        });
+    },
+    
+    playFailure() {
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime;
+        
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, t);
+        osc.frequency.linearRampToValueAtTime(45, t + 0.35);
+        
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(250, t);
+        filter.frequency.exponentialRampToValueAtTime(60, t + 0.35);
+        
+        const gain = createGainEnvelope(audioCtx, t, 0.02, 0.1, 0.6, 0.25, 0.3);
+        
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start(t);
+        osc.stop(t + 0.45);
+    },
+    
+    playSpellCast(isAttack) {
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime;
+        
+        if (isAttack) {
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, t);
+            osc.frequency.exponentialRampToValueAtTime(2000, t + 0.3);
+            
+            const gain = createGainEnvelope(audioCtx, t, 0.05, 0.1, 0.4, 0.15, 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.35);
+        } else {
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(500, t);
+            osc.frequency.exponentialRampToValueAtTime(1500, t + 0.4);
+            
+            const gain = createGainEnvelope(audioCtx, t, 0.1, 0.15, 0.5, 0.2, 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.55);
+        }
+    }
+};
+
+// 2. RPG ⚔️ 皇家领主战数据与状态机
+let clashGold = 0;       
+let playerHp = 100;
+let playerShield = 0;
+let bossHp = 100;
+let bossMaxHp = 100;
+let currentBossIdx = 0;
+let bossCastTime = 0;    
+let bossCastInterval = null;
+
+const CLASH_BOSSES = [
+    {
+        name: '红桃女皇 (Queen of Hearts)',
+        avatar: '🌹',
+        desc: '第一幕：爱心与荆棘的领主',
+        hp: 100,
+        castSpeed: 2.0, 
+        spellName: '玫瑰火球',
+        spellDesc: '倒计时满后扣除玩家 30 点生命值',
+        attackDmg: 30,
+        skillEffect: 'fireball'
+    },
+    {
+        name: '黑桃君王 (King of Spades)',
+        avatar: '♠',
+        desc: '第二幕：深渊铁血黑曜石王',
+        hp: 180,
+        castSpeed: 2.8,
+        spellName: '黑曜石重击',
+        spellDesc: '倒计时满后扣除玩家 45 点生命值并剥离全部护盾',
+        attackDmg: 45,
+        skillEffect: 'earthquake'
+    },
+    {
+        name: '纸牌邪龙 (Tiamat Card-Wyrm)',
+        avatar: '🐉',
+        desc: '终幕：吞噬算术的纸牌虚无邪龙',
+        hp: 300,
+        castSpeed: 4.0,
+        spellName: '终极虚无吐息',
+        spellDesc: '致命技能！扣除玩家 85 点生命值，必须快速打断',
+        attackDmg: 85,
+        skillEffect: 'dragonbreath'
+    }
+];
+
+// 全局基础数据
+let gameMode = 'classic';
+let cardsData = [];       
+let score = 0;
+let streak = 0;
+let bestStreak = 0;       
+let legendMaxLevel = 1;   
+let legendCurrentIdx = 0; 
+
+let duration = 60;        
+let timeRemaining = 60;
+let timerInterval = null;
+
+let expressionsList = []; 
+let solutions = [];       
+let currentHintStage = 0; 
+
+const SUITS = [
+    { s: '♠', name: 'spade', c: 'black' },
+    { s: '♥', name: 'heart', c: 'red' },
+    { s: '♦', name: 'diamond', c: 'red' },
+    { s: '♣', name: 'club', c: 'black' }
+];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+
+// 预设高难关卡（传奇模式）
+const LEGEND_LEVELS = [
+    { n: [3, 3, 8, 8] },
+    { n: [1, 5, 5, 5] },
+    { n: [3, 3, 7, 7] },
+    { n: [4, 4, 10, 10] },
+    { n: [1, 4, 5, 6] },
+    { n: [1, 3, 4, 6] },
+    { n: [2, 3, 10, 10] }, 
+    { n: [5, 6, 6, 9] }, 
+    { n: [3, 8, 8, 10] },
+    { n: [2, 5, 7, 10] },
+    { n: [1, 2, 7, 7] },
+    { n: [4, 7, 7, 10] },
+    { n: [2, 2, 11, 11] },
+    { n: [3, 7, 9, 13] }, 
+    { n: [2, 4, 10, 10] },
+    { n: [5, 5, 5, 9] }, 
+    { n: [5, 7, 7, 11] }, 
+    { n: [1, 6, 6, 8] }, 
+    { n: [2, 3, 5, 12] },
+    { n: [2, 7, 9, 11] }
+];
+
+// 本地存储初始化
+function initLocalStorage() {
+    if (RoyalStorage.getItem('royal24_best_streak')) {
+        bestStreak = parseInt(RoyalStorage.getItem('royal24_best_streak'));
+    }
+    if (RoyalStorage.getItem('royal24_legend_level')) {
+        legendMaxLevel = parseInt(RoyalStorage.getItem('royal24_legend_level'));
+    }
+    if (RoyalStorage.getItem('royal24_clash_gold')) {
+        clashGold = parseInt(RoyalStorage.getItem('royal24_clash_gold'));
+    }
+    updateScoreboardDisplay();
+}
+
+function updateScoreboardDisplay() {
+    // 1. 更新累积得分
+    const scoreEl = document.getElementById('stat-score');
+    if (scoreEl) scoreEl.textContent = score;
+    
+    // 2. 更新连续胜场
+    const streakEl = document.getElementById('stat-streak');
+    if (streakEl) streakEl.textContent = streak;
+    
+    // 3. 根据不同模式更新右侧纪录板的值
+    const recordEl = document.getElementById('stat-record');
+    if (recordEl) {
+        if (gameMode === 'classic') {
+            recordEl.textContent = bestStreak;
+        } else if (gameMode === 'zen') {
+            recordEl.textContent = parseInt(RoyalStorage.getItem('royal24_zen_highscore') || '0');
+        } else if (gameMode === 'legend') {
+            recordEl.textContent = legendCurrentIdx + 1;
+        }
+    }
+    
+    // 4. 更新皇家领主战的金币余额
+    const goldEl = document.getElementById('stat-clash-gold');
+    if (goldEl) goldEl.textContent = clashGold;
+}
+
+// 页面加载入口
+window.onload = function() {
+    initLocalStorage();
+    initCanvasConfetti();
+    initKeyboardEngine(); 
+    switchMode('classic');
+};
+
+/**
+ * -------------------------------------------------------------
+ * 1. 游戏模式管理与初始化
+ * -------------------------------------------------------------
+ */
+function switchMode(mode) {
+    if (gameMode === mode && cardsData.length > 0) return;
+    
+    gameMode = mode;
+    stopTimer();
+    stopClashLoop();
+    
+    // UI状态切换
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`tab-${mode}`).classList.add('active');
+    
+    const btnNoSol = document.getElementById('btn-no-solution');
+    const lblRecord = document.getElementById('lbl-record');
+    const timerCont = document.getElementById('timer-container');
+    const streakCard = document.getElementById('card-streak');
+    const classicDash = document.getElementById('classic-dashboard');
+    const arenaPanel = document.getElementById('arena-panel');
+    
+    if (mode === 'clash') {
+        classicDash.style.display = 'none';
+        arenaPanel.classList.add('show');
+        timerCont.style.display = 'none';
+        btnNoSol.style.display = 'none';
+        
+        initClashGame();
+    } else {
+        classicDash.style.display = 'flex';
+        arenaPanel.classList.remove('show');
+        timerCont.style.display = 'block';
+        
+        if (mode === 'classic') {
+            btnNoSol.style.display = 'none';
+            lblRecord.textContent = '最高连胜';
+            streakCard.style.display = 'block';
+            streak = 0;
+            score = 0;
+        } else if (mode === 'zen') {
+            btnNoSol.style.display = 'flex';
+            lblRecord.textContent = '历史最高';
+            timerCont.style.display = 'none';
+            streakCard.style.display = 'none';
+            score = 0;
+        } else if (mode === 'legend') {
+            btnNoSol.style.display = 'none';
+            lblRecord.textContent = '当前关卡';
+            timerCont.style.display = 'none';
+            streakCard.style.display = 'none';
+            
+            showLevelSelector();
+        }
+        
+        startNewDeal();
+    }
+    
+    updateScoreboardDisplay();
+}
+
+function startLegendLevel(idx) {
+    clearExpression();
+    hideHintPanel();
+    
+    const levelInfo = LEGEND_LEVELS[idx];
+    cardsData = generateSpecificCards(levelInfo.n);
+    solutions = solve24(levelInfo.n);
+    
+    renderCards(cardsData); // 开局/关卡加载：仅绘制一次 DOM
+    updateScoreboardDisplay();
+    showFeedback('传奇关卡已加载，皇家骑士准备出击！', 'info');
+}
+
+function handleNewDeal() {
+    RoyalAudio.playClick();
+    startNewDeal();
+}
+
+function startNewDeal() {
+    clearExpression();
+    hideHintPanel();
+    
+    if (gameMode === 'legend') {
+        startLegendLevel(legendCurrentIdx);
+        return;
+    }
+    if (gameMode === 'clash') {
+        loadBoss(currentBossIdx);
+        return;
+    }
+    
+    let dealtCards = [];
+    let isSolvable = false;
+    let attempts = 0;
+    
+    const allowNoSolution = (gameMode === 'zen');
+    
+    while (!isSolvable && attempts < 100) {
+        attempts++;
+        const cardIds = drawFourCards();
+        dealtCards = cardIds.map(id => {
+            const vIdx = id % 13;
+            const sIdx = Math.floor(id / 13);
+            return {
+                v: VALUES[vIdx],
+                rk: RANKS[vIdx],
+                s: SUITS[sIdx].s,
+                c: SUITS[sIdx].c,
+                used: false
+            };
+        });
+        
+        const nums = dealtCards.map(c => c.v);
+        solutions = solve24(nums);
+        isSolvable = (solutions.length > 0);
+        
+        if (!isSolvable && allowNoSolution && Math.random() < 0.15) {
+            break; 
+        }
+    }
+    
+    cardsData = dealtCards;
+    renderCards(cardsData); // 开局发牌：仅绘制一次 DOM
+    RoyalAudio.playShuffle();
+    
+    if (gameMode === 'classic') {
+        resetTimer();
+    }
+    
+    updateScoreboardDisplay();
+    showFeedback('请点击卡牌与符号，拼写出恰好等于24的表达式。', 'info');
+}
+
+function drawFourCards() {
+    const pool = Array.from({ length: 52 }, (_, i) => i);
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, 4);
+}
+
+// -------------------------------------------------------------
+// 🟢 开局/新牌组单次绘制持久卡牌 DOM (Delta 增量基础)
+// -------------------------------------------------------------
+function renderCards(cards) {
+    const deck = document.getElementById('cards-deck');
+    deck.innerHTML = '';
+    
+    cards.forEach((card, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.id = `card-wrapper-${idx}`;
+        wrapper.className = `card-wrapper deal-anim ${card.used ? 'used' : ''}`;
+        wrapper.style.animationDelay = `${idx * 0.07}s`;
+        
+        wrapper.addEventListener('mousemove', (e) => handleCardTilt(e, wrapper));
+        wrapper.addEventListener('mouseleave', () => resetCardTilt(wrapper));
+        
+        wrapper.onclick = () => selectCard(idx);
+        
+        const cCls = card.c;
+        wrapper.innerHTML = `
+            <div class="card ${cCls}">
+                <div class="card-corner top-left">
+                    <div>${card.rk}</div>
+                    <div style="font-size: 0.8em; margin-top: 1px;">${card.s}</div>
+                </div>
+                <div class="card-center">${card.rk}</div>
+                <div class="card-suit-bg">${card.s}</div>
+                <div class="card-corner bottom-right">
+                    <div>${card.rk}</div>
+                    <div style="font-size: 0.8em; margin-top: 1px;">${card.s}</div>
+                </div>
+            </div>
+        `;
+        
+        deck.appendChild(wrapper);
+    });
+}
+
+function handleCardTilt(e, element) {
+    if (element.classList.contains('used')) return; // 使用过的卡牌不触发倾斜
+    const card = element.querySelector('.card');
+    const rect = element.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    const midX = rect.width / 2;
+    const midY = rect.height / 2;
+    
+    const angleX = -(y - midY) / 4.5;
+    const angleY = (x - midX) / 3.5;
+    
+    card.style.transform = `rotateX(${angleX}deg) rotateY(${angleY}deg) scale(1.02)`;
+    card.style.boxShadow = `0 18px 35px rgba(0, 0, 0, 0.5), 0 0 20px var(--gold-glow-strong)`;
+}
+
+function resetCardTilt(element) {
+    const card = element.querySelector('.card');
+    card.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+    card.style.boxShadow = ``;
+}
+
+/**
+ * -------------------------------------------------------------
+ * 3. 表达式组装与编辑交互（单卡增量 classList 过渡更新）
+ * -------------------------------------------------------------
+ */
+function selectCard(idx) {
+    if (cardsData[idx].used) return;
+    
+    cardsData[idx].used = true;
+    expressionsList.push({
+        type: 'num',
+        val: cardsData[idx].v,
+        rk: cardsData[idx].rk,
+        cardIdx: idx
+    });
+    
+    RoyalAudio.playClick();
+    
+    // 💡 增量更新：只改动对应单张纸牌的 Class，拒绝重绘 deck！
+    const wrapper = document.getElementById(`card-wrapper-${idx}`);
+    if (wrapper) {
+        wrapper.classList.add('used');
+    }
+    
+    updateExpressionDisplay();
+}
+
+function addOperator(op) {
+    if (expressionsList.length === 0) {
+        showFeedback('公式不能以该运算符开头。', 'er');
+        return;
+    }
+    
+    const lastToken = expressionsList[expressionsList.length - 1];
+    if (lastToken.type === 'op') {
+        // 智能替换前一个操作符，极大提升连续按键时的流畅感
+        lastToken.val = op;
+    } else {
+        expressionsList.push({
+            type: 'op',
+            val: op
+        });
+    }
+    
+    RoyalAudio.playClick();
+    updateExpressionDisplay();
+}
+
+function addBracket(bracket) {
+    expressionsList.push({
+        type: 'bracket',
+        val: bracket
+    });
+    RoyalAudio.playClick();
+    updateExpressionDisplay();
+}
+
+function handleBackspace() {
+    if (expressionsList.length === 0) return;
+    
+    const lastToken = expressionsList.pop();
+    if (lastToken.type === 'num') {
+        const cIdx = lastToken.cardIdx;
+        if (cIdx !== undefined && cIdx >= 0) {
+            cardsData[cIdx].used = false;
+            // 💡 增量恢复单张纸牌高亮浮起，绝不动用 renderCards 重绘！
+            const wrapper = document.getElementById(`card-wrapper-${cIdx}`);
+            if (wrapper) {
+                wrapper.classList.remove('used');
+            }
+        }
+    }
+    
+    RoyalAudio.playClick();
+    updateExpressionDisplay();
+}
+
+function clearExpression() {
+    expressionsList = [];
+    cardsData.forEach(c => c.used = false);
+    
+    RoyalAudio.playClick();
+    
+    // 💡 一键重置：增量移除所有卡牌的 used 状态类，呼吸式复原
+    for (let i = 0; i < cardsData.length; i++) {
+        const wrapper = document.getElementById(`card-wrapper-${i}`);
+        if (wrapper) {
+            wrapper.classList.remove('used');
+        }
+    }
+    
+    updateExpressionDisplay();
+}
+
+function updateExpressionDisplay() {
+    const bar = document.getElementById('expression-bar');
+    if (expressionsList.length === 0) {
+        bar.innerHTML = '<span class="placeholder">点击卡牌或运算符组装公式</span>';
+        bar.classList.remove('active');
+        return;
+    }
+    
+    bar.innerHTML = '';
+    bar.classList.add('active');
+    
+    expressionsList.forEach((token, index) => {
+        const span = document.createElement('span');
+        if (token.type === 'num') {
+            span.className = 'expr-token expr-num';
+            span.textContent = token.rk;
+            span.onclick = () => {
+                RoyalAudio.playClick();
+                ejectToken(index);
+            };
+        } else if (token.type === 'op') {
+            span.className = 'expr-token expr-op';
+            span.textContent = token.val === '*' ? '×' : token.val === '/' ? '÷' : token.val;
+        } else {
+            span.className = 'expr-token';
+            span.style.color = '#a0a0a2';
+            span.textContent = token.val;
+        }
+        bar.appendChild(span);
+    });
+}
+
+function ejectToken(idx) {
+    const token = expressionsList[idx];
+    if (token.type === 'num') {
+        const cIdx = token.cardIdx;
+        cardsData[cIdx].used = false;
+        // 💡 增量单卡复原高亮
+        const wrapper = document.getElementById(`card-wrapper-${cIdx}`);
+        if (wrapper) {
+            wrapper.classList.remove('used');
+        }
+    }
+    expressionsList.splice(idx, 1);
+    updateExpressionDisplay();
+}
+
+/**
+ * -------------------------------------------------------------
+ * ⚔️ 皇家领主对决系统机制 (Clash Mode)
+ * -------------------------------------------------------------
+ */
+function initClashGame() {
+    playerHp = 100;
+    playerShield = 0;
+    currentBossIdx = 0;
+    
+    loadBoss(0);
+}
+
+function loadBoss(idx) {
+    clearExpression();
+    hideHintPanel();
+    stopClashLoop();
+    
+    currentBossIdx = idx;
+    const boss = CLASH_BOSSES[idx];
+    
+    bossHp = boss.hp;
+    bossMaxHp = boss.hp;
+    bossCastTime = 0;
+    
+    document.getElementById('boss-avatar').textContent = boss.avatar;
+    document.getElementById('boss-name').textContent = boss.name;
+    document.getElementById('boss-desc').textContent = boss.desc;
+    document.getElementById('boss-cast-label').textContent = `${boss.avatar} ${boss.spellName}`;
+    
+    updateClashBars();
+    generateSolvableCardsForClash();
+    startClashLoop();
+    
+    showFeedback(`决斗开始！遭遇领主【${boss.name}】！请快拼出 24 打击首领！`, 'info');
+    RoyalAudio.playShuffle();
+}
+
+// 战局内购买并使用魔法卡
+function buyMagicCard(type) {
+    if (gameMode !== 'clash') return;
+    
+    if (type === 'time') {
+        if (clashGold < 15) return;
+        clashGold -= 15;
+        bossCastTime = Math.max(0, bossCastTime - 35);
+        showFeedback('⌛ 时空流沙生效，首领蓄力进度倒退！', 'info');
+    } else if (type === 'transmute') {
+        if (clashGold < 20) return;
+        clashGold -= 20;
+        
+        // 寻找一张未使用过的卡牌进行“乾坤重塑”面值替换
+        const unusedIdx = cardsData.findIndex(c => !c.used);
+        if (unusedIdx !== -1) {
+            const newVal = Math.random() < 0.5 ? 6 : 8;
+            cardsData[unusedIdx].v = newVal;
+            cardsData[unusedIdx].rk = String(newVal);
+            
+            // 💡 极致单卡无缝局部重绘：不碰其他三张牌，只重画这一张牌的内部内胆！
+            const wrapper = document.getElementById(`card-wrapper-${unusedIdx}`);
+            if (wrapper) {
+                const card = cardsData[unusedIdx];
+                const cCls = card.c;
+                wrapper.innerHTML = `
+                    <div class="card ${cCls}">
+                        <div class="card-corner top-left">
+                            <div>${card.rk}</div>
+                            <div style="font-size: 0.8em; margin-top: 1px;">${card.s}</div>
+                        </div>
+                        <div class="card-center">${card.rk}</div>
+                        <div class="card-suit-bg">${card.s}</div>
+                        <div class="card-corner bottom-right">
+                            <div>${card.rk}</div>
+                            <div style="font-size: 0.8em; margin-top: 1px;">${card.s}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            solutions = solve24(cardsData.map(c => c.v));
+            // 💡 提示同步：卡牌重塑后，强制重设提示阶段并实时更新已开启的提示面板，防残存过时旧答案
+            currentHintStage = 0;
+            if (document.getElementById('hint-panel').classList.contains('show')) {
+                renderHintProgress();
+            }
+            showFeedback(`🪄 乾坤重塑：第 ${unusedIdx+1} 张纸牌被幻化成面值 ${newVal}！`, 'info');
+        }
+    } else if (type === 'eye') {
+        if (clashGold < 25) return;
+        clashGold -= 25;
+        currentHintStage = 0;
+        toggleHintPanel();
+        unlockHint(1);
+        showFeedback('👁️ 天神之眼已强行看穿线索！', 'info');
+    }
+    
+    RoyalAudio.playClick();
+    RoyalStorage.setItem('royal24_clash_gold', clashGold);
+    updateClashBars();
+    updateScoreboardDisplay();
+}
+
+function updateClashBars() {
+    const bossHpFill = document.getElementById('boss-hp-bar');
+    const bossHpPct = Math.max(0, (bossHp / bossMaxHp) * 100);
+    bossHpFill.style.width = `${bossHpPct}%`;
+    document.getElementById('boss-hp-text').textContent = `HP: ${bossHp} / ${bossMaxHp}`;
+    
+    const playerHpFill = document.getElementById('player-hp-bar');
+    const playerHpPct = Math.max(0, (playerHp / 100) * 100);
+    playerHpFill.style.width = `${playerHpPct}%`;
+    document.getElementById('player-hp-text').textContent = `PLAYER HP: ${playerHp} / 100`;
+    
+    const shieldFill = document.getElementById('player-shield-bar');
+    const shieldPct = Math.max(0, (playerShield / 50) * 100);
+    shieldFill.style.width = `${shieldPct}%`;
+    document.getElementById('player-shield-text').textContent = `SHIELD: ${playerShield} / 50`;
+    
+    document.getElementById('magic-card-time').classList.toggle('disabled', clashGold < 15);
+    document.getElementById('magic-card-transmute').classList.toggle('disabled', clashGold < 20);
+    document.getElementById('magic-card-eye').classList.toggle('disabled', clashGold < 25);
+}
+
+function startClashLoop() {
+    const boss = CLASH_BOSSES[currentBossIdx];
+    bossCastInterval = setInterval(() => {
+        bossCastTime += boss.castSpeed;
+        if (bossCastTime >= 100) {
+            bossCastTime = 0;
+            triggerBossSpell(boss);
+        }
+        document.getElementById('boss-cast-bar').style.width = `${bossCastTime}%`;
+    }, 150);
+}
+
+function stopClashLoop() {
+    if (bossCastInterval) {
+        clearInterval(bossCastInterval);
+        bossCastInterval = null;
+    }
+}
+
+function triggerBossSpell(boss) {
+    let dmg = boss.attackDmg;
+    const hurt = document.getElementById('hurt-overlay');
+    hurt.style.opacity = '1';
+    setTimeout(() => hurt.style.opacity = '0', 250);
+    
+    if (playerShield > 0) {
+        if (playerShield >= dmg) {
+            playerShield -= dmg;
+            dmg = 0;
+            showFeedback(`🛡️ 您的皇家护盾抵挡了【${boss.spellName}】的全部伤害！`, 'info');
+        } else {
+            dmg -= playerShield;
+            playerShield = 0;
+            showFeedback(`🛡️ 您的皇家护盾破碎！抵挡部分伤害，承受 ${dmg} 点打击！`, 'er');
+        }
+    } else {
+        showFeedback(`💥 领主释放【${boss.spellName}】，对您造成 ${dmg} 点暴击伤害！`, 'er');
+    }
+    
+    playerHp = Math.max(0, playerHp - dmg);
+    updateClashBars();
+    RoyalAudio.playFailure();
+    
+    if (playerHp <= 0) {
+        handleClashDefeat();
+    }
+}
+
+function handleClashDefeat() {
+    stopClashLoop();
+    showFeedback('💀 皇家骑士已力竭陨落... 领主捍卫了王座。请再次挑战！', 'er');
+    setTimeout(() => {
+        initClashGame();
+    }, 4000);
+}
+
+function handleClashVictory() {
+    stopClashLoop();
+    startConfetti();
+    RoyalAudio.playSuccess();
+    
+    clashGold += 40;
+    RoyalStorage.setItem('royal24_clash_gold', clashGold);
+    
+    showFeedback(`🏆 凯旋！您成功斩杀了领主【${CLASH_BOSSES[currentBossIdx].name}】！获得🪙 40 金币！`, 'ok');
+    
+    setTimeout(() => {
+        if (currentBossIdx + 1 < CLASH_BOSSES.length) {
+            loadBoss(currentBossIdx + 1);
+        } else {
+            showFeedback('👑 史诗奇迹！您已彻底肃清所有皇家领主，问鼎俱乐部王座！🎉', 'ok');
+            setTimeout(() => switchMode('classic'), 5000);
+        }
+    }, 4500);
+}
+
+/**
+ * -------------------------------------------------------------
+ * 5. 全按键物理键盘快捷键盲打引擎
+ * -------------------------------------------------------------
+ */
+function initKeyboardEngine() {
+    const keyMap = {
+        '1': () => keyTapHelper(0), 
+        '2': () => keyTapHelper(1), 
+        '3': () => keyTapHelper(2), 
+        '4': () => keyTapHelper(3), 
+        '+': () => triggerVirtualBtn('key-op-add', () => addOperator('+')),
+        '-': () => triggerVirtualBtn('key-op-sub', () => addOperator('-')),
+        '*': () => triggerVirtualBtn('key-op-mul', () => addOperator('*')),
+        'x': () => triggerVirtualBtn('key-op-mul', () => addOperator('*')),
+        'X': () => triggerVirtualBtn('key-op-mul', () => addOperator('*')),
+        '/': () => triggerVirtualBtn('key-op-div', () => addOperator('/')),
+        '(': () => triggerVirtualBtn('key-fn-lbr', () => addBracket('(')),
+        ')': () => triggerVirtualBtn('key-fn-rbr', () => addBracket(')')),
+        'Backspace': () => triggerVirtualBtn('key-fn-back', handleBackspace),
+        'Delete': () => triggerVirtualBtn('key-fn-clear', clearExpression),
+        'Escape': () => triggerVirtualBtn('key-fn-clear', clearExpression),
+        'c': () => triggerVirtualBtn('key-fn-clear', clearExpression),
+        'C': () => triggerVirtualBtn('key-fn-clear', clearExpression),
+        'Enter': () => triggerVirtualBtn('key-submit', submitSolution)
+    };
+
+    window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        
+        if (keyMap[e.key]) {
+            e.preventDefault(); 
+            keyMap[e.key]();
+        }
+    });
+}
+
+function keyTapHelper(cardIdx) {
+    if (cardsData[cardIdx] && !cardsData[cardIdx].used) {
+        const wrapper = document.getElementById(`card-wrapper-${cardIdx}`);
+        if (wrapper) {
+            wrapper.classList.add('key-pressed');
+            setTimeout(() => wrapper.classList.remove('key-pressed'), 180);
+        }
+        selectCard(cardIdx);
+    }
+}
+
+function triggerVirtualBtn(btnId, callback) {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+        btn.classList.add('key-pressed');
+        setTimeout(() => btn.classList.remove('key-pressed'), 180);
+    }
+    callback();
+}
+
+/**
+ * -------------------------------------------------------------
+ * 6. 24点科学解析器与公式验证
+ * -------------------------------------------------------------
+ */
+function submitSolution() {
+    if (expressionsList.length === 0) {
+        showFeedback('请先拼写一个公式！', 'er');
+        return;
+    }
+    
+    const usedCount = cardsData.filter(c => c.used).length;
+    if (usedCount < 4) {
+        showFeedback('皇家教条：必须使用全部 4 张牌的面值！', 'er');
+        shakeExpressionBar();
+        RoyalAudio.playFailure();
+        return;
+    }
+    
+    const parsedExpr = expressionsList.map(t => t.val).join(' ');
+    const parseResult = evaluateExpressionSafe(parsedExpr);
+    
+    if (parseResult.error) {
+        showFeedback(`格式错误: ${parseResult.error}`, 'er');
+        shakeExpressionBar();
+        RoyalAudio.playFailure();
+        return;
+    }
+    
+    const value = parseResult.value;
+    
+    if (Math.abs(value - 24) < 1e-9) {
+        if (gameMode === 'clash') {
+            handleClashSpellCast();
+        } else {
+            handleLevelSuccess();
+        }
+    } else {
+        const formattedVal = Math.round(value * 100) / 100;
+        showFeedback(`拼写结果是 ${formattedVal}，这不等于24！`, 'er');
+        shakeExpressionBar();
+        RoyalAudio.playFailure();
+    }
+}
+
+function handleClashSpellCast() {
+    stopClashLoop();
+    
+    let lastOp = '+';
+    for (let i = expressionsList.length - 1; i >= 0; i--) {
+        if (expressionsList[i].type === 'op') {
+            lastOp = expressionsList[i].val;
+            break;
+        }
+    }
+    
+    const isBigAttack = (lastOp === '*' || lastOp === '/');
+    let damage = isBigAttack ? 40 : 25;
+    
+    // 💡 顶级即时打击反馈：在飞弹发射的一瞬间立刻给出正确战报，杜绝延迟感
+    showFeedback(isBigAttack ? '✦ 验证正确！正在凝聚皇家雷鸣大招轰炸首领... ✦' : '✦ 验证正确！正在凝聚治愈水波大招轰炸首领... ✦', 'ok');
+    
+    fireSpellBullet(isBigAttack, () => {
+        bossHp = Math.max(0, bossHp - damage);
+        
+        if (!isBigAttack) {
+            playerHp = Math.min(100, playerHp + 25);
+            playerShield = Math.min(50, playerShield + 15);
+            showFeedback(`✨ 治愈水波：对领主造成 ${damage} 点伤害，自我治愈 +25 HP 并生成 15 点护盾！`, 'ok');
+        } else {
+            showFeedback(`⚡ 皇家雷鸣术！暴击对领主造成 ${damage} 点狂暴物理雷电伤害！`, 'ok');
+        }
+        
+        clashGold += 8;
+        RoyalStorage.setItem('royal24_clash_gold', clashGold);
+        updateClashBars();
+        updateScoreboardDisplay();
+        
+        if (bossHp <= 0) {
+            handleClashVictory();
+        } else {
+            bossCastTime = Math.max(0, bossCastTime - 15);
+            startClashLoop();
+            clearExpression();
+            generateSolvableCardsForClash();
+        }
+    });
+}
+
+function shakeExpressionBar() {
+    const bar = document.getElementById('expression-bar');
+    bar.classList.add('shake');
+    setTimeout(() => bar.classList.remove('shake'), 400);
+}
+
+function evaluateExpressionSafe(str) {
+    const cleanStr = str.replace(/\s+/g, '');
+    if (/[^0-9+\-*/().]/.test(cleanStr)) {
+        return { error: '算式包含非法字符' };
+    }
+    
+    let bracketCount = 0;
+    for (let char of cleanStr) {
+        if (char === '(') bracketCount++;
+        if (char === ')') bracketCount--;
+        if (bracketCount < 0) return { error: '括号闭合不匹配' };
+    }
+    if (bracketCount !== 0) return { error: '括号未能成对闭合' };
+
+    try {
+        const tokens = tokenize(cleanStr);
+        const rpn = shuntingYard(tokens);
+        if (rpn.error) return { error: rpn.error };
+        const result = evalRPN(rpn);
+        
+        if (isNaN(result) || !isFinite(result)) {
+            return { error: '算式产生了非法的数值结果(如除以零)' };
+        }
+        return { value: result };
+    } catch (e) {
+        return { error: '数学结构不正确' };
+    }
+}
+
+function tokenize(str) {
+    const tokens = [];
+    let i = 0;
+    while (i < str.length) {
+        const char = str[i];
+        if (/\d/.test(char) || char === '.') {
+            let num = '';
+            while (i < str.length && (/\d/.test(str[i]) || str[i] === '.')) {
+                num += str[i];
+                i++;
+            }
+            tokens.push({ type: 'NUM', val: parseFloat(num) });
+        } else {
+            if ('+-*/()'.indexOf(char) !== -1) {
+                tokens.push({ type: 'OP', val: char });
+            }
+            i++;
+        }
+    }
+    return tokens;
+}
+
+function shuntingYard(tokens) {
+    const outputQueue = [];
+    const operatorStack = [];
+    const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
+    
+    for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i];
+        if (token.type === 'NUM') {
+            outputQueue.push(token);
+        } else if (token.val === '(') {
+            operatorStack.push(token);
+        } else if (token.val === ')') {
+            while (operatorStack.length > 0 && operatorStack[operatorStack.length - 1].val !== '(') {
+                outputQueue.push(operatorStack.pop());
+            }
+            if (operatorStack.length === 0) return { error: '括号不匹配' };
+            operatorStack.pop();
+        } else {
+            while (
+                operatorStack.length > 0 &&
+                operatorStack[operatorStack.length - 1].val !== '(' &&
+                prec[operatorStack[operatorStack.length - 1].val] >= prec[token.val]
+            ) {
+                outputQueue.push(operatorStack.pop());
+            }
+            operatorStack.push(token);
+        }
+    }
+    
+    while (operatorStack.length > 0) {
+        const top = operatorStack.pop();
+        if (top.val === '(') return { error: '括号不匹配' };
+        outputQueue.push(top);
+    }
+    
+    return outputQueue;
+}
+
+function evalRPN(rpn) {
+    const stack = [];
+    for (let i = 0; i < rpn.length; i++) {
+        const token = rpn[i];
+        if (token.type === 'NUM') {
+            stack.push(token.val);
+        } else {
+            if (stack.length < 2) return NaN;
+            const b = stack.pop();
+            const a = stack.pop();
+            if (token.val === '+') stack.push(a + b);
+            else if (token.val === '-') stack.push(a - b);
+            else if (token.val === '*') stack.push(a * b);
+            else if (token.val === '/') {
+                if (Math.abs(b) < 1e-9) return NaN;
+                stack.push(a / b);
+            }
+        }
+    }
+    return stack.length === 1 ? stack[0] : NaN;
+}
+
+/**
+ * -------------------------------------------------------------
+ * 7. 智能启示录 (渐进式提示系统)
+ * -------------------------------------------------------------
+ */
+function toggleHintPanel() {
+    const panel = document.getElementById('hint-panel');
+    const isShowing = panel.classList.contains('show');
+    if (isShowing) {
+        hideHintPanel();
+    } else {
+        panel.classList.add('show');
+        renderHintProgress();
+    }
+}
+
+function hideHintPanel() {
+    document.getElementById('hint-panel').classList.remove('show');
+    currentHintStage = 0;
+}
+
+function unlockHint(stage) {
+    if (stage !== currentHintStage + 1) return;
+    currentHintStage = stage;
+    renderHintProgress();
+}
+
+function renderHintProgress() {
+    document.getElementById('hint-count-text').textContent = 
+        solutions.length === 0 ? '（无解牌组）' : `（有解，共 ${solutions.length} 种思路）`;
+        
+    const step1 = document.getElementById('hint-step-1');
+    const step2 = document.getElementById('hint-step-2');
+    const step3 = document.getElementById('hint-step-3');
+    
+    const btn1 = document.getElementById('btn-unlock-1');
+    const btn2 = document.getElementById('btn-unlock-2');
+    const btn3 = document.getElementById('btn-unlock-3');
+    
+    const cont1 = document.getElementById('hint-content-1');
+    const cont2 = document.getElementById('hint-content-2');
+    const cont3 = document.getElementById('hint-content-3');
+    
+    if (solutions.length === 0) {
+        cont1.textContent = '这组卡牌不蕴含任何24点的数学组合，无解！';
+        btn1.style.display = 'none';
+        step2.style.display = 'none';
+        step3.style.display = 'none';
+        return;
+    }
+    
+    step2.style.display = 'flex';
+    step3.style.display = 'flex';
+    
+    const mainSol = solutions[0];
+    
+    if (currentHintStage >= 1) {
+        cont1.innerHTML = `💡 皇家顾问透露，这组牌的其中一种解法是以 **乘法/除法** 结尾，或者用分数解。`;
+        btn1.style.display = 'none';
+    } else {
+        cont1.textContent = '🔒 线索已被封锁';
+        btn1.style.display = 'block';
+    }
+    
+    if (currentHintStage >= 2) {
+        step2.classList.remove('locked');
+        const skeleton = mainSol.replace(/\d+/g, '❓');
+        cont2.innerHTML = `<code style="font-size:1.1em; color:var(--gold-light);">${skeleton} = 24</code>`;
+        btn2.style.display = 'none';
+    } else {
+        step2.classList.add('locked');
+        cont2.textContent = '🔒 结构公式已被封锁';
+        btn2.style.display = currentHintStage >= 1 ? 'block' : 'none';
+    }
+    
+    if (currentHintStage >= 3) {
+        step3.classList.remove('locked');
+        cont3.innerHTML = '';
+        solutions.forEach(sol => {
+            const tag = document.createElement('div');
+            tag.className = 'sol-tag';
+            tag.textContent = `${sol} = 24`;
+            cont3.appendChild(tag);
+        });
+        btn3.style.display = 'none';
+    } else {
+        step3.classList.add('locked');
+        cont3.textContent = '🔒 全部答案已被封锁';
+        btn3.style.display = currentHintStage >= 2 ? 'block' : 'none';
+    }
+}
+
+function claimNoSolution() {
+    if (gameMode !== 'zen') return;
+    
+    if (solutions.length === 0) {
+        startConfetti();
+        RoyalAudio.playSuccess();
+        score += 20;
+        RoyalStorage.setItem('royal24_zen_highscore', Math.max(score, parseInt(RoyalStorage.getItem('royal24_zen_highscore') || '0')));
+        updateScoreboardDisplay();
+        showFeedback('绝妙的洞察力！这组牌确实无解，皇家积分已入库！', 'ok');
+        setTimeout(startNewDeal, 3000);
+    } else {
+        showFeedback('错！这组牌隐藏着皇家解法，继续开动脑筋吧！', 'er');
+        shakeExpressionBar();
+        RoyalAudio.playFailure();
+    }
+}
+
+/**
+ * -------------------------------------------------------------
+ * 8. 倒计时引擎
+ * -------------------------------------------------------------
+ */
+function resetTimer() {
+    stopTimer();
+    timeRemaining = duration;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerUI();
+        if (timeRemaining <= 0) {
+            handleTimeOut();
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function updateTimerUI() {
+    const timerCont = document.getElementById('timer-container');
+    const m = Math.floor(timeRemaining / 60);
+    const s = timeRemaining % 60;
+    const pad = (n) => n < 10 ? '0' + n : n;
+    timerCont.textContent = `TIME REMAINING: ${pad(m)}:${pad(s)}`;
+    
+    if (timeRemaining <= 10) {
+        timerCont.classList.add('warning');
+    } else {
+        timerCont.classList.remove('warning');
+    }
+}
+
+function handleTimeOut() {
+    stopTimer();
+    streak = 0;
+    updateScoreboardDisplay();
+    showFeedback(`皇家倒计时结束！本局失败，连胜终止！`, 'er');
+    RoyalAudio.playFailure();
+    setTimeout(startNewDeal, 3000);
+}
+
+/**
+ * -------------------------------------------------------------
+ * 9. 答对通关逻辑与奖励系统
+ * -------------------------------------------------------------
+ */
+function handleLevelSuccess() {
+    stopTimer();
+    startConfetti();
+    RoyalAudio.playSuccess();
+    
+    let ptsGained = 10;
+    let feedbackMsg = '';
+    
+    if (gameMode === 'classic') {
+        streak++;
+        if (streak > bestStreak) {
+            bestStreak = streak;
+            RoyalStorage.setItem('royal24_best_streak', bestStreak);
+        }
+        const timeBonus = Math.max(0, Math.floor(timeRemaining / 2));
+        ptsGained += timeBonus;
+        score += ptsGained;
+        feedbackMsg = `验证成功！+${ptsGained}积分 (用时 ${duration - timeRemaining}s, 皇家速度红利+${timeBonus})`;
+    } else if (gameMode === 'zen') {
+        score += 15;
+        const zenHigh = Math.max(score, parseInt(RoyalStorage.getItem('royal24_zen_highscore') || '0'));
+        RoyalStorage.setItem('royal24_zen_highscore', zenHigh);
+        feedbackMsg = `心如止水，验证成功！+15 皇家积分！`;
+    } else if (gameMode === 'legend') {
+        feedbackMsg = `神乎其技！第 ${legendCurrentIdx + 1} 关已破！`;
+        if (legendCurrentIdx + 1 === legendMaxLevel && legendMaxLevel < LEGEND_LEVELS.length) {
+            legendMaxLevel++;
+            RoyalStorage.setItem('royal24_legend_level', legendMaxLevel);
+        }
+    }
+    
+    showFeedback(feedbackMsg, 'ok');
+    
+    setTimeout(() => {
+        if (gameMode === 'legend') {
+            if (legendCurrentIdx + 1 < LEGEND_LEVELS.length) {
+                legendCurrentIdx++;
+                startLegendLevel(legendCurrentIdx);
+            } else {
+                showFeedback('傲视群雄！您已通关全部传奇关卡！🎉', 'ok');
+                showLevelSelector();
+            }
+        } else {
+            startNewDeal();
+        }
+    }, 3200);
+}
+
+/**
+ * -------------------------------------------------------------
+ * 10. 24点终极高性能解算算法 (全数组组合覆盖)
+ * -------------------------------------------------------------
+ */
+function solve24(numbers) {
+    const results = [];
+    const ops = ['+', '-', '*', '/'];
+    const seen = new Set();
+    
+    function permute(arr) {
+        if (arr.length === 1) return [arr];
+        const res = [];
+        for (let i = 0; i < arr.length; i++) {
+            const rest = [...arr.slice(0, i), ...arr.slice(i + 1)];
+            const sub = permute(rest);
+            for (let s of sub) {
+                res.push([arr[i], ...s]);
+            }
+        }
+        return res;
+    }
+    
+    function isEqual(a, b) {
+        return Math.abs(a - b) < 1e-6;
+    }
+    
+    function calc(a, op, b) {
+        if (op === '+') return a + b;
+        if (op === '-') return a - b;
+        if (op === '*') return a * b;
+        if (op === '/') return Math.abs(b) > 1e-9 ? a / b : NaN;
+        return NaN;
+    }
+    
+    const uniquePerms = permute(numbers);
+    
+    for (let p of uniquePerms) {
+        for (let o1 of ops) {
+            for (let o2 of ops) {
+                for (let o3 of ops) {
+                    
+                    let r1 = calc(calc(calc(p[0], o1, p[1]), o2, p[2]), o3, p[3]);
+                    if (isEqual(r1, 24)) {
+                        const s = `((${p[0]} ${o1} ${p[1]}) ${o2} ${p[2]}) ${o3} ${p[3]}`;
+                        if (!seen.has(s)) { seen.add(s); results.push(s); }
+                    }
+                    
+                    let r2 = calc(calc(p[0], o1, calc(p[1], o2, p[2])), o3, p[3]);
+                    if (isEqual(r2, 24)) {
+                        const s = `(${p[0]} ${o1} (${p[1]} ${o2} ${p[2]})) ${o3} ${p[3]}`;
+                        if (!seen.has(s)) { seen.add(s); results.push(s); }
+                    }
+                    
+                    let r3 = calc(calc(p[0], o1, p[1]), o2, calc(p[2], o3, p[3]));
+                    if (isEqual(r3, 24)) {
+                        const s = `(${p[0]} ${o1} ${p[1]}) ${o2} (${p[2]} ${o3} ${p[3]})`;
+                        if (!seen.has(s)) { seen.add(s); results.push(s); }
+                    }
+                    
+                    let r4 = calc(p[0], o1, calc(calc(p[1], o2, p[2]), o3, p[3]));
+                    if (isEqual(r4, 24)) {
+                        const s = `${p[0]} ${o1} ((${p[1]} ${o2} ${p[2]}) ${o3} ${p[3]})`;
+                        if (!seen.has(s)) { seen.add(s); results.push(s); }
+                    }
+                    
+                    let r5 = calc(p[0], o1, calc(p[1], o2, calc(p[2], o3, p[3])));
+                    if (isEqual(r5, 24)) {
+                        const s = `${p[0]} ${o1} (${p[1]} ${o2} (${p[2]} ${o3} ${p[3]}))`;
+                        if (!seen.has(s)) { seen.add(s); results.push(s); }
+                    }
+                }
+            }
+        }
+    }
+    return results;
+}
+
+/**
+ * -------------------------------------------------------------
+ * 11. 基于 HTML5 Canvas 的高性能物理粒子 & 魔法弹 & 点击声波涟漪系统
+ * -------------------------------------------------------------
+ */
+let canvas, ctx;
+let confettiParticles = [];
+let magicSpells = []; 
+let rippleParticles = []; 
+let isCanvasActive = false;
+
+function initCanvasConfetti() {
+    canvas = document.getElementById('canvas-confetti');
+    ctx = canvas.getContext('2d');
+    
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+    
+    const handleTap = (e) => {
+        let x = e.clientX;
+        let y = e.clientY;
+        
+        if (e.touches) {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+        }
+        
+        let color = 'rgba(212, 175, 55, 0.4)'; 
+        if (e.target) {
+            if (e.target.classList.contains('btn-op')) {
+                color = 'rgba(100, 181, 246, 0.55)'; 
+            } else if (e.target.classList.contains('btn-clear')) {
+                color = 'rgba(231, 76, 60, 0.55)'; 
+            } else if (e.target.classList.contains('btn-submit')) {
+                color = 'rgba(241, 196, 15, 0.6)'; 
+            } else if (e.target.closest('.card-wrapper')) {
+                color = 'rgba(255, 255, 255, 0.5)'; 
+            }
+        }
+        
+        const ripple = new TapRipple(x, y, color);
+        rippleParticles.push(ripple);
+        
+        if (!isCanvasActive) {
+            isCanvasActive = true;
+            animateCanvas();
+        }
+    };
+    
+    window.addEventListener('mousedown', handleTap);
+    window.addEventListener('touchstart', handleTap, { passive: true });
+}
+
+function resizeConfettiCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+class TapRipple {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.radius = 2;
+        this.maxRadius = 40 + Math.random() * 20;
+        this.color = color;
+        this.opacity = 1;
+        this.speed = 2.4; 
+    }
+    
+    update() {
+        this.radius += this.speed;
+        this.opacity = Math.max(0, 1 - (this.radius / this.maxRadius));
+        return this.radius < this.maxRadius;
+    }
+    
+    draw() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = this.opacity;
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+class ConfettiParticle {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = -20 - Math.random() * 50;
+        this.size = Math.random() * 8 + 6;
+        this.color = ['#d4af37', '#f3e5ab', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6'][Math.floor(Math.random() * 6)];
+        this.speedX = Math.random() * 3 - 1.5;
+        this.speedY = Math.random() * 5 + 3;
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = Math.random() * 4 - 2;
+        this.opacity = 1;
+    }
+    
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.rotation += this.rotationSpeed;
+        
+        if (this.y > canvas.height * 0.7) {
+            this.opacity -= 0.015;
+        }
+    }
+    
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate((this.rotation * Math.PI) / 180);
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        ctx.restore();
+    }
+}
+
+class SpellBullet {
+    constructor(startX, startY, endX, endY, isAttack, callback) {
+        this.x = startX;
+        this.y = startY;
+        this.endX = endX;
+        this.endY = endY;
+        this.isAttack = isAttack; 
+        this.callback = callback;
+        this.progress = 0;
+        this.speed = 0.035; 
+        
+        this.ctrlX = (startX + endX) / 2 + (Math.random() * 120 - 60);
+        this.ctrlY = Math.min(startX, endY) - 150; 
+    }
+    
+    update() {
+        this.progress += this.speed;
+        
+        const t = this.progress;
+        this.x = (1 - t) * (1 - t) * this.x + 2 * (1 - t) * t * this.ctrlX + t * t * this.endX;
+        this.y = (1 - t) * (1 - t) * this.y + 2 * (1 - t) * t * this.ctrlY + t * t * this.endY;
+        
+        if (this.progress >= 1) {
+            this.callback();
+            return false; 
+        }
+        return true;
+    }
+    
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = 0.9;
+        
+        const grad = ctx.createRadialGradient(this.x, this.y, 1, this.x, this.y, this.isAttack ? 18 : 12);
+        if (this.isAttack) {
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.3, '#9b59b6');
+            grad.addColorStop(1, 'rgba(155, 89, 182, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 18, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.3, '#3498db');
+            grad.addColorStop(1, 'rgba(52, 152, 219, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 12, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+}
+
+function fireSpellBullet(isAttack, hitCallback) {
+    const fromEl = document.getElementById('expression-bar');
+    const toEl = document.getElementById('boss-avatar');
+    
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+    
+    const startX = fromRect.left + fromRect.width / 2;
+    const startY = fromRect.top;
+    const endX = toRect.left + toRect.width / 2;
+    const endY = toRect.top + toRect.height / 2;
+    
+    RoyalAudio.playSpellCast(isAttack);
+    
+    const bullet = new SpellBullet(startX, startY, endX, endY, isAttack, hitCallback);
+    magicSpells.push(bullet);
+    
+    if (!isCanvasActive) {
+        isCanvasActive = true;
+        animateCanvas();
+    }
+}
+
+function startConfetti() {
+    confettiParticles = [];
+    isCanvasActive = true;
+    for (let i = 0; i < 110; i++) {
+        confettiParticles.push(new ConfettiParticle());
+    }
+    animateCanvas();
+}
+
+function animateCanvas() {
+    if (!isCanvasActive) return;
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let needRender = false;
+    
+    for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.update();
+        p.draw();
+        
+        if (p.opacity > 0 && p.y < canvas.height) {
+            needRender = true;
+        } else {
+            confettiParticles.splice(i, 1);
+        }
+    }
+    
+    for (let i = rippleParticles.length - 1; i >= 0; i--) {
+        const r = rippleParticles[i];
+        const alive = r.update();
+        if (alive) {
+            r.draw();
+            needRender = true;
+        } else {
+            rippleParticles.splice(i, 1);
+        }
+    }
+    
+    for (let i = magicSpells.length - 1; i >= 0; i--) {
+        const bullet = magicSpells[i];
+        const alive = bullet.update();
+        if (alive) {
+            bullet.draw();
+            needRender = true;
+        } else {
+            magicSpells.splice(i, 1);
+        }
+    }
+    
+    if (needRender) {
+        requestAnimationFrame(animateCanvas);
+    } else {
+        isCanvasActive = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
+</script>
+</body>
+</html>
